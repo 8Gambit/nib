@@ -1361,7 +1361,7 @@ function pointerEnd(e) {
 stage.addEventListener('pointerup', pointerEnd);
 stage.addEventListener('pointercancel', pointerEnd);
 stage.addEventListener('pointerleave', e => { if (e.pointerType === 'pen' || e.pointerType === 'mouse') { hover = null; queueLive(); } });
-for (const t of ['touchstart', 'touchmove', 'touchend']) stage.addEventListener(t, e => { if (!e.target.closest('.panel,.zoom,.float,.chip')) e.preventDefault(); }, { passive: false });
+for (const t of ['touchstart', 'touchmove', 'touchend']) stage.addEventListener(t, e => { if (!e.target.closest('.panel,.zoom,.float,.chip,.ui,.lib,.wheel,#tedit')) e.preventDefault(); }, { passive: false });
 stage.addEventListener('contextmenu', e => { e.preventDefault(); if (e.button === 2 && !e.target.closest('.panel,.float,.ui,.lib')) openWheel(e.clientX, e.clientY); });
 for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 stage.addEventListener('wheel', e => {
@@ -2824,15 +2824,15 @@ async function movePage(i, dir) {
 }
 
 /* ---------- app updates, offline and storage (home-screen app only) ---------- */
-const BUILD = '20261208004340';
+const BUILD = '20261208013342';
 if (!IN_CLAUDE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  let told = false;
-  const check = async () => { if (told) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const v = (await r.json()).build; if (v && v !== BUILD) { told = true; $('#upd').hidden = false; } } catch (e) {} };
+  let told = false; var updTo = '';
+  const check = async () => { if (told) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const v = String((await r.json()).build || ''); let tried = ''; try { tried = sessionStorage.getItem('nib.updTried') || ''; } catch (e) {} if (/^\d{14}$/.test(v) && /^\d{14}$/.test(BUILD) && v > BUILD && tried !== v) { told = true; updTo = v; $('#upd').hidden = false; } } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   setTimeout(check, 4000); setInterval(check, 20 * 60 * 1000);
 }
-$('#updGo').addEventListener('click', async () => { if (editing) commitText(); if (rec) { toast('Stop recording first'); return; } await save(); location.reload(); });
+$('#updGo').addEventListener('click', async () => { if (editing) commitText(); if (rec) { toast('Stop recording first'); return; } await save(); try { sessionStorage.setItem('nib.updTried', typeof updTo === 'string' ? updTo : ''); } catch (e) {} location.replace(location.pathname + '?v=' + Date.now()); });
 $('#updLater').addEventListener('click', () => { $('#upd').hidden = true; });
 if (!IN_CLAUDE && navigator.storage && navigator.storage.persist) {
   navigator.storage.persist().then(ok => { const n = $('#storeNote'); n.hidden = false; n.textContent = ok ? 'Storage on this iPad is kept permanently.' : 'The iPad may clear this app’s storage if space runs very low. Keep a recent backup.'; }).catch(() => {});

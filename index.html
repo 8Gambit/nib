@@ -93,6 +93,13 @@ body.noside .side{display:none}
 .tree{margin:0 0 2px 24px;padding-left:12px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
 .tree button{min-height:36px;padding:0 10px;border-radius:9px;text-align:left;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tree button[aria-current=true]{background:var(--tint);color:var(--ink);font-weight:600}
+.sbSec[hidden]{display:none}
+.fmh{display:flex;align-items:center;gap:10px;padding:8px 10px 4px;font-size:14px;font-weight:600}.fmh i{width:12px;height:12px;border-radius:50%}
+.fsw{display:grid;grid-template-columns:repeat(6,34px);gap:8px;padding:8px 10px}
+.fsw button,.fcust{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.25)}
+.fsw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--ink)}
+.fcust{position:relative;background:conic-gradient(#ff6b78,#ffd666,#9be38a,#5fd3c6,#7ec4ff,#8b7cff,#f58ac8,#ff6b78);cursor:pointer}
+.fcust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
 .sbTags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 0}
 .sbTags button{height:30px;padding:0 10px;border-radius:15px;background:var(--soft);font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .sbTags i{width:6px;height:6px;border-radius:50%;background:var(--tc)}
@@ -179,7 +186,7 @@ body.noside .side{display:none}
 .pastebox{left:50%;top:30%;transform:translateX(-50%);flex-direction:column;align-items:stretch;padding:12px;width:min(320px,90%);gap:8px}
 #pasteTarget{min-height:90px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--muted);font-size:15px;-webkit-user-select:text;user-select:text;outline:none}
 #tedit{position:absolute;z-index:4;border:1.5px dashed var(--accent);border-radius:4px;background:rgba(255,255,255,.6);padding:0;margin:0;resize:none;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.3;color:#1d2230;outline:none;-webkit-user-select:text;user-select:text;transform-origin:0 0}
-/* colour & pen popover */
+/* color & pen popover */
 .picker{flex-direction:column;align-items:stretch;padding:14px;gap:10px;width:272px;touch-action:none;border-radius:18px}
 .pkTop{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
 .pkTop span{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
@@ -257,7 +264,7 @@ body.noside .side{display:none}
       <button class="tb" id="bAdd" aria-label="Insert image, paste or text" title="Insert" aria-expanded="false"><svg class="i"><use href="#i-insert"/></svg></button>
     </div>
     <span class="sep"></span>
-    <div class="tgrp" id="swatches" role="group" aria-label="Colour"></div>
+    <div class="tgrp" id="swatches" role="group" aria-label="Color"></div>
     <span class="sep"></span>
     <div class="tgrp" id="sizes" role="group" aria-label="Size"></div>
     <span class="sep"></span>
@@ -283,19 +290,19 @@ body.noside .side{display:none}
   <div class="float pastebox" id="pastebox" hidden><div id="pasteTarget" contenteditable="true" aria-label="Paste here">Touch and hold here, then tap Paste</div><button class="t" id="pasteClose">Close</button></div>
   <textarea id="tedit" hidden spellcheck="true" aria-label="Text box"></textarea>
   <div class="wheel" id="wheel" hidden role="menu" aria-label="Tool wheel"></div>
-  <div class="float picker" id="picker" hidden role="dialog" aria-label="Colour and pen">
+  <div class="float picker" id="picker" hidden role="dialog" aria-label="Color and pen">
     <div class="pkTop" id="pkTitle">Pen</div>
-    <div id="pkSlots" role="group" aria-label="Colours in this pen"></div>
+    <div id="pkSlots" role="group" aria-label="Colors in this pen"></div>
     <canvas id="pkDisc" width="220" height="220" aria-label="Hue and saturation"></canvas>
     <label class="pkrow">Brightness<input type="range" id="pkVal" min="0" max="1" step="0.01"></label>
-    <div class="pkrow"><i id="pkNow"></i><input id="pkHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour"><button class="t" id="pkReset">Reset</button></div>
+    <div class="pkrow"><i id="pkNow"></i><input id="pkHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex color"><button class="t" id="pkReset">Reset</button></div>
     <div class="pkrow" id="pkRecent"></div>
     <label class="pkrow" id="pkSizeRow">Size<input type="range" id="pkSize" min="0.3" max="60" step="0.1"><output id="pkSizeO"></output></label>
     <label class="pkrow" id="pkOpRow">Opacity<input type="range" id="pkOp" min="0.1" max="1" step="0.01"><output id="pkOpO"></output></label>
     <canvas id="pkStroke" aria-label="Preview"></canvas>
     <div class="pkrow"><button class="t" id="pkCancel">Cancel</button><button class="t pri" id="pkDone">Done</button></div>
   </div>
-  <div class="float menu" id="ctx" style="z-index:20" hidden role="menu" aria-label="Note actions"></div>
+  <div class="float menu" id="ctx" style="z-index:45;position:fixed" hidden role="menu" aria-label="Note actions"></div>
   <input type="file" id="ifile" accept="image/*" hidden>
   <div class="float abar ui" id="abar" hidden role="region" aria-label="Recording player">
     <div class="arow">
@@ -482,9 +489,9 @@ li.ghosted{opacity:.35}
   <aside class="panel right" id="settings" hidden aria-label="Settings">
     <div class="ph"><h2>Settings</h2><button class="ib" id="xSettings" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="pb">
-      <h3 class="sec">Paper colour</h3>
+      <h3 class="sec">Paper color</h3>
       <div class="papers" id="papers"></div>
-      <p class="src">Auto follows the app’s light or dark look. Dark ink is shown lighter on dark paper; your notes keep their real colours.</p>
+      <p class="src">Auto follows the app’s light or dark look. Dark ink is shown lighter on dark paper; your notes keep their real colors.</p>
       <h3 class="sec">Pattern</h3>
       <div class="patterns" id="paper"></div>
       <div class="row" style="margin-top:12px"><label class="tg">Darken PDF pages on dark paper<input type="checkbox" id="tPdfDark"></label></div>
@@ -561,7 +568,7 @@ li.ghosted{opacity:.35}
     </div>
     <div class="libTools"><input class="search" id="nq" type="search" placeholder="Search notes, tags, PDFs, transcripts" aria-label="Search notes"></div>
     <div class="fchips" id="folders" role="group" aria-label="Folders"></div>
-    <div class="fops" id="fops" hidden><button class="t" id="fRen">Rename folder</button><button class="t warn" id="fDel">Delete folder</button></div>
+    <div class="fops" id="fops" hidden><button class="t" id="fCol">Edit folder</button></div>
     <div class="libBody" id="libBody">
       <div class="lhead" aria-hidden="true"><span></span><span>Name</span><span>Folder</span><span>Edited</span><span>Audio</span></div>
       <ul class="list tiles" id="list"></ul>
@@ -1123,7 +1130,7 @@ function placeSelMenu() {
   m.style.top = top + 'px'; m.style.left = Math.max(8, Math.min(SW - w - 8, (a.x + b.x) / 2 - w / 2)) + 'px';
 }
 function syncPaste() { $('#paste').hidden = !(tool === 'lasso' && !sel && !clipEmpty()); }
-$('#selcols').innerHTML = INK.map((c, i) => `<button class="sw" data-sc="${i}" aria-label="Recolour ${i + 1}"><i style="background:${c}"></i></button>`).join('');
+$('#selcols').innerHTML = INK.map((c, i) => `<button class="sw" data-sc="${i}" aria-label="Recolor ${i + 1}"><i style="background:${c}"></i></button>`).join('');
 $('#selmenu').addEventListener('click', e => {
   const b = e.target.closest('[data-act],[data-sc]'); if (!b || !sel) return;
   if (b.dataset.sc) { const c = paletteOf('pen')[+b.dataset.sc]; replaceSel(n => { if (n.tool !== 'hi') n.color = c; }, it => { if (it.kind === 'text') it.color = c; }); return; }
@@ -1223,7 +1230,7 @@ function openWheel(cx, cy) {
   const pos = (r, deg) => `left:${C + r * Math.cos(deg * Math.PI / 180)}px;top:${C + r * Math.sin(deg * Math.PI / 180)}px`;
   const tools = ['pen', 'fine', 'hi', 'erase', 'lasso', 'text'], T = TOOLS[tool], ts = toolState[tool];
   let h = tools.map((t, i) => `<button data-wt="${t}" style="${pos(R1, -90 + i * 60)}" aria-label="${TOOLS[t].name}" aria-pressed="${t === tool}">${document.querySelector(`[data-tool="${t}"]`).innerHTML}</button>`).join('');
-  if (T.colors.length) h += paletteOf(tool).map((c, i) => `<button class="c" data-wc="${i}" style="${pos(R2, -165 + i * 30)}" aria-label="Colour ${i + 1}" aria-pressed="${i === ts.c}"><i style="background:${shown(c)}"></i></button>`).join('');
+  if (T.colors.length) h += paletteOf(tool).map((c, i) => `<button class="c" data-wc="${i}" style="${pos(R2, -165 + i * 30)}" aria-label="Color ${i + 1}" aria-pressed="${i === ts.c}"><i style="background:${shown(c)}"></i></button>`).join('');
   if (T.sizes.length) { const sz = sizesOf(tool), mx = Math.max(...sz); h += [1, 3, 5].map((zi, k) => { const d = Math.round(5 + Math.sqrt(sz[zi] / mx) * 15); return `<button class="z" data-wz="${zi}" style="${pos(R2, 45 + k * 45)}" aria-label="Size ${zi + 1}" aria-pressed="${zi === ts.z}"><i style="width:${d}px;height:${d}px"></i></button>`; }).join(''); }
   h += `<button class="mid" data-wu="1" style="left:${C}px;top:${C}px" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>`;
   wheel.innerHTML = h; wheel.style.left = x + 'px'; wheel.style.top = y + 'px'; wheel.hidden = false;
@@ -2138,8 +2145,8 @@ function syncTools() {
   for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', b.dataset.tool === tool);
   const T = TOOLS[tool], ts = toolState[tool];
   const cols = T.colors.length ? paletteOf(tool) : INK;
-  $('#swatches').innerHTML = cols.map((c, i) => `<button class="sw" data-c="${i}" aria-label="Colour ${i + 1}${i === ts.c ? ', tap again to change' : ''}" aria-pressed="${i === ts.c}"><i style="background:${shown(c)}"></i></button>`).join('');
-  $('#selcols').innerHTML = paletteOf('pen').map((c, i) => `<button class="sw" data-sc="${i}" aria-label="Recolour ${i + 1}"><i style="background:${c}"></i></button>`).join('');
+  $('#swatches').innerHTML = cols.map((c, i) => `<button class="sw" data-c="${i}" aria-label="Color ${i + 1}${i === ts.c ? ', tap again to change' : ''}" aria-pressed="${i === ts.c}"><i style="background:${shown(c)}"></i></button>`).join('');
+  $('#selcols').innerHTML = paletteOf('pen').map((c, i) => `<button class="sw" data-sc="${i}" aria-label="Recolor ${i + 1}"><i style="background:${c}"></i></button>`).join('');
   const sz = T.sizes.length ? sizesOf(tool) : TOOLS.pen.sizes, mx = Math.max(1, ...sz);
   $('#sizes').innerHTML = sz.map((s, i) => { const d = Math.round(4 + Math.sqrt(s / mx) * 16); return `<button class="sz" data-z="${i}" aria-label="Size ${i + 1}, width ${s}" aria-pressed="${i === ts.z}"><i style="width:${d}px;height:${d}px"></i></button>`; }).join('');
   $('#swatches').style.visibility = T.colors.length ? '' : 'hidden'; $('#sizes').style.visibility = T.sizes.length ? '' : 'hidden';
@@ -2223,7 +2230,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 new MutationObserver(() => { if ((doc.page.paper || 'auto') === 'auto') repaint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 $('#tSnap').addEventListener('change', e => { S.snap = e.target.checked; saveSettings(); });
 
-/* ---------- colour picker ---------- */
+/* ---------- color picker ---------- */
 let pk = null;
 const hsv2hex = (h, s2, v) => { const f = n => { const k = (n + h / 60) % 6; return v - v * s2 * Math.max(0, Math.min(k, 4 - k, 1)); }; return rgb2hex(f(5), f(3), f(1)); };
 function hex2hsv(c) { const [r, g, b] = hex2rgb(c), mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; }
@@ -2272,7 +2279,7 @@ $('#pkHex').addEventListener('input', e => { let v = e.target.value.trim(); if (
 $('#pkRecent').addEventListener('click', e => { const b = e.target.closest('[data-rc]'); if (b) { [pk.h, pk.s, pk.v] = hex2hsv(b.dataset.rc); pkSync(); } });
 $('#pkReset').addEventListener('click', () => { [pk.h, pk.s, pk.v] = hex2hsv(TOOLS[pk.tool].colors[pk.i]); pkSync(); });
 $('#pkDone').addEventListener('click', () => closePicker(true));
-function pkSlotsSync() { if (!pk) return; $('#pkSlots').innerHTML = paletteOf(pk.tool).map((c, i) => `<button data-slot="${i}" style="background:${shown(c)}" aria-label="Colour ${i + 1}" aria-pressed="${i === pk.i}"></button>`).join(''); }
+function pkSlotsSync() { if (!pk) return; $('#pkSlots').innerHTML = paletteOf(pk.tool).map((c, i) => `<button data-slot="${i}" style="background:${shown(c)}" aria-label="Color ${i + 1}" aria-pressed="${i === pk.i}"></button>`).join(''); }
 function pkExtras() {
   const t = pk.tool, z = toolState[t].z, sz = sizesOf(t);
   $('#pkTitle').innerHTML = `${esc(TOOLS[t].name)}<span id="pkSub"></span>`;
@@ -2410,7 +2417,7 @@ function syncThisNote(names) {
 }
 async function newFolder() {
   const n = (await askText('New folder', 'Name the folder.', '', 'Create')) || ''; const name = n.slice(0, 60).trim();
-  if (!name) return null; storeFolders([...savedFolders(), name]); return name;
+  if (!name) return null; storeFolders([...savedFolders(), name]); ensureFolderColors([...new Set([...Object.keys(fColors), name])]); return name;
 }
 async function rewriteFolder(from, to) {
   const all = await dbAll() || [];
@@ -2423,16 +2430,6 @@ $('#folders').addEventListener('click', async e => {
   else folderFilter = b.dataset.f;
   try { localStorage.setItem('nib.folderFilter', folderFilter); } catch (e2) {}
   renderList();
-});
-$('#fRen').addEventListener('click', async () => {
-  const from = folderFilter.slice(2), to = ((await askText('Rename folder', 'Notes inside move with it.', from, 'Rename')) || '').slice(0, 60).trim();
-  if (!to || to === from) return;
-  storeFolders([...savedFolders().filter(x => x !== from), to]); await rewriteFolder(from, to); folderFilter = 'f:' + to; renderList(); toast('Folder renamed');
-});
-$('#fDel').addEventListener('click', async () => {
-  const from = folderFilter.slice(2);
-  const ok = await ask(`Delete the folder “${from}”?`, 'Its notes are kept and move to Unfiled.', [{ label: 'Delete folder', value: true, primary: true }, { label: 'Cancel', value: null }]);
-  if (!ok) return; storeFolders(savedFolders().filter(x => x !== from)); await rewriteFolder(from, ''); folderFilter = 'all'; renderList(); toast('Folder deleted; notes moved to Unfiled');
 });
 $('#nq').addEventListener('input', () => renderList());
 $('#nFolder').addEventListener('change', async e => {
@@ -2489,7 +2486,15 @@ function hudTick() {
 }
 
 /* ---------- library: tiles and list, sidebar, note actions ---------- */
-const FCOLS = ['#8b7cff', '#5fd3c6', '#ffd666', '#ff9e7a', '#7ec4ff', '#f58ac8', '#9be38a', '#c9a6ff'];
+const FCOLS = ['#8b7cff', '#5fd3c6', '#ffd666', '#ff9e7a', '#7ec4ff', '#f58ac8', '#9be38a', '#ff6b78', '#c9a6ff', '#9aa3b5'];
+let fColors = {}; try { fColors = JSON.parse(localStorage.getItem('nib.fcolors') || '{}') || {}; } catch (e) {}
+const keepFColors = () => { try { localStorage.setItem('nib.fcolors', JSON.stringify(fColors)); } catch (e) {} };
+function ensureFolderColors(names) {
+  let ch = false;
+  for (const n of names) if (!/^#[0-9a-f]{6}$/i.test(fColors[n] || '')) { const used = new Set(names.map(x => fColors[x]).filter(Boolean)); fColors[n] = FCOLS.find(c => !used.has(c)) || FCOLS[names.indexOf(n) % FCOLS.length]; ch = true; }
+  if (ch) keepFColors();
+}
+const folderCol = n => fColors[n] || '#8b7cff';
 const fcol = n => { let h = 7; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return FCOLS[h % FCOLS.length]; };
 const audioSecs = d => (d.attachments || []).filter(a => a.kind === 'audio').reduce((s, a) => s + (+a.duration || 0), 0);
 const isNarrow = () => window.innerWidth < 1000;
@@ -2556,11 +2561,11 @@ async function renderList() {
     await dbPut(r); made++;
   }
   if (made >= 6) setTimeout(() => { if (!$('#notes').hidden) renderList(); }, 250);
-  const names = folderNames(all);
+  const names = folderNames(all); ensureFolderColors(names);
   if (folderFilter.startsWith('f:') && !names.includes(folderFilter.slice(2))) folderFilter = 'all';
   const ic = { all: 'i-stack', recent: 'i-clock', starred: 'i-star', rec: 'i-wave', unfiled: 'i-folder' };
   const fchip = (v, label, col, icon) => `<button data-f="${esc(v)}" aria-pressed="${folderFilter === v}" style="--fc:${col}"><i><svg class="i"><use href="#${icon}"/></svg></i>${esc(label)}</button>`;
-  $('#folders').innerHTML = ['all', 'recent', 'starred', 'rec', 'unfiled'].map(v => fchip(v, VIEWS[v], v === 'unfiled' ? '#8c899c' : '#8b7cff', ic[v])).join('') + names.map(n => fchip('f:' + n, n, fcol(n), 'i-folder')).join('') + `<button data-f="+" aria-label="New folder" style="--fc:#8c899c"><i><svg class="i"><use href="#i-plus"/></svg></i>Folder</button>`;
+  $('#folders').innerHTML = ['all', 'recent', 'starred', 'rec', 'unfiled'].map(v => fchip(v, VIEWS[v], v === 'unfiled' ? '#8c899c' : '#8b7cff', ic[v])).join('') + names.map(n => fchip('f:' + n, n, folderCol(n), 'i-folder')).join('') + `<button data-f="+" aria-label="New folder" style="--fc:#8c899c"><i><svg class="i"><use href="#i-plus"/></svg></i>Folder</button>`;
   $('#fops').hidden = !folderFilter.startsWith('f:');
   const q = $('#nq').value.trim().toLowerCase(), toks = q.split(/\s+/).filter(Boolean);
   const tagQ = toks.filter(w => w.startsWith('#') && w.length > 1).map(w => normTag(w)), words = toks.filter(w => !w.startsWith('#'));
@@ -2582,7 +2587,7 @@ async function renderList() {
   $('#list').innerHTML = list.length ? list.map(n => {
     let snip = '';
     if (words.length && !(n.title || '').toLowerCase().includes(words[0])) { const tx = n.text || '', i = tx.toLowerCase().indexOf(words[0]); if (i >= 0) { const s0 = Math.max(0, i - 30); snip = `<span class="snip">${s0 ? '…' : ''}${hl(tx.slice(s0, i + 60).replace(/\s+/g, ' '), words[0])}…</span>`; } }
-    const title = n.title || 'Untitled note', date = fmtDate(n.modified), fc = n.folder ? fcol(n.folder) : '#8c899c';
+    const title = n.title || 'Untitled note', date = fmtDate(n.modified), fc = n.folder ? folderCol(n.folder) : '#8c899c';
     const thumb = n.id === docId && n.thumb === undefined ? '' : (n.thumb || '');
     return `<li class="nt${n.id === docId ? ' cur' : ''}${picked.has(n.id) ? ' picked' : ''}" data-li="${esc(n.id)}" style="--fc:${fc}">`
       + `<button class="ncard" data-id="${esc(n.id)}" aria-current="${n.id === docId}" aria-label="${esc(title)}">`
@@ -2649,15 +2654,63 @@ async function duplicateNote(id) {
 
 /* long-press menu */
 const ctxEl = $('#ctx');
-function closeCtx() { ctxEl.hidden = true; ctxId = null; }
+function closeCtx() { ctxEl.hidden = true; ctxId = null; ctxFolder = null; }
 function openCtx(id, cx, cy) {
   const r = libAll.find(n => n.id === id); if (!r) return; ctxId = id;
   const it = (a, label, icon, cls) => `<button class="t${cls ? ' ' + cls : ''}" role="menuitem" data-ca="${a}"><svg class="i"><use href="#${icon}"/></svg>${label}</button>`;
   ctxEl.innerHTML = it('open', 'Open', 'i-pages') + it('rename', 'Rename', 'i-text') + it('move', 'Move to folder…', 'i-folder') + it('tag', 'Add tag…', 'i-plus') + it('star', r.starred ? 'Remove star' : 'Star', 'i-star') + it('dup', 'Duplicate', 'i-stack') + it('select', 'Select more', 'i-check') + '<hr>' + it('del', 'Delete', 'i-x', 'warn');
-  ctxEl.hidden = false;
-  ctxEl.style.left = Math.max(8, Math.min(SW - ctxEl.offsetWidth - 8, cx - rect.left)) + 'px';
-  ctxEl.style.top = Math.max(8, Math.min(SH - ctxEl.offsetHeight - 8, cy - rect.top)) + 'px';
+  placeMenu(cx, cy);
 }
+function placeMenu(cx, cy) {
+  ctxEl.hidden = false;
+  ctxEl.style.left = Math.max(8, Math.min(innerWidth - ctxEl.offsetWidth - 8, cx)) + 'px';
+  ctxEl.style.top = Math.max(8, Math.min(innerHeight - ctxEl.offsetHeight - 8, cy)) + 'px';
+}
+let ctxFolder = null;
+function openFolderMenu(name, cx, cy) {
+  ctxId = null; ctxFolder = name; const cur = folderCol(name);
+  ctxEl.innerHTML = `<div class="fmh"><i style="background:${cur}"></i>${esc(name)}</div><div class="fsw" role="group" aria-label="Folder color">${FCOLS.map(c => `<button data-fc="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c === cur}"></button>`).join('')}<label class="fcust" aria-label="Any color"><input type="color" id="fcIn" value="${cur}"></label></div><hr>`
+    + `<button class="t" data-fa="open"><svg class="i"><use href="#i-stack"/></svg>Show notes</button><button class="t" data-fa="rename"><svg class="i"><use href="#i-text"/></svg>Rename folder</button><button class="t warn" data-fa="del"><svg class="i"><use href="#i-x"/></svg>Delete folder</button>`;
+  placeMenu(cx, cy);
+}
+function setFolderColor(name, c) { fColors[name] = c; keepFColors(); renderSide(); if (!$('#notes').hidden) renderList(); const h = ctxEl.querySelector('.fmh i'); if (h) h.style.background = c; ctxEl.querySelectorAll('[data-fc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fc === c)); }
+async function renameFolder(from) {
+  const to = ((await askText('Rename folder', 'Notes inside move with it.', from, 'Rename')) || '').slice(0, 60).trim();
+  if (!to || to === from) return;
+  storeFolders([...savedFolders().filter(x => x !== from), to]); await rewriteFolder(from, to);
+  if (fColors[from]) { fColors[to] = fColors[from]; delete fColors[from]; keepFColors(); }
+  if (openFolders.has(from)) { openFolders.delete(from); openFolders.add(to); keepOpenFolders(); }
+  if (folderFilter === 'f:' + from) folderFilter = 'f:' + to;
+  syncCrumb(); if (!$('#notes').hidden) renderList(); renderSide(); toast('Folder renamed');
+}
+async function deleteFolder(from) {
+  const ok = await ask(`Delete the folder “${from}”?`, 'Its notes are kept and move to Unfiled.', [{ label: 'Delete folder', value: true, primary: true }, { label: 'Cancel', value: null }]);
+  if (!ok) return; storeFolders(savedFolders().filter(x => x !== from)); await rewriteFolder(from, '');
+  delete fColors[from]; keepFColors(); openFolders.delete(from); keepOpenFolders();
+  if (folderFilter === 'f:' + from) folderFilter = 'all';
+  syncCrumb(); if (!$('#notes').hidden) renderList(); renderSide(); toast('Folder deleted; notes moved to Unfiled');
+}
+ctxEl.addEventListener('click', e => {
+  if (ctxFolder === null) return; const f = ctxFolder;
+  const c = e.target.closest('[data-fc]'); if (c) { setFolderColor(f, c.dataset.fc); closeCtx(); return; }
+  const a = e.target.closest('[data-fa]'); if (!a) return; closeCtx();
+  if (a.dataset.fa === 'rename') renameFolder(f); else if (a.dataset.fa === 'del') deleteFolder(f);
+  else { folderFilter = 'f:' + f; $('#nq').value = ''; openLib(true); if (isNarrow()) toggleSide(false); }
+});
+ctxEl.addEventListener('input', e => { if (e.target.id === 'fcIn' && ctxFolder !== null) setFolderColor(ctxFolder, e.target.value); });
+ctxEl.addEventListener('change', e => { if (e.target.id === 'fcIn') closeCtx(); });
+$('#fCol').addEventListener('click', () => { const r = $('#fCol').getBoundingClientRect(); openFolderMenu(folderFilter.slice(2), r.left, r.bottom + 6); });
+/* hold a folder in the sidebar (or right-click it) for its color, name and delete */
+let sideHold = null, sideHeld = false;
+$('#sbFolders').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-folder]'); if (!b || !b.dataset.folder || e.button > 0) return;
+  const h = { b, x: e.clientX, y: e.clientY, pid: e.pointerId };
+  h.t = setTimeout(() => { if (sideHold !== h) return; sideHeld = true; sideHold = null; const r = b.getBoundingClientRect(); openFolderMenu(b.dataset.folder, r.right + 8, r.top); }, 450); sideHold = h;
+});
+document.addEventListener('pointermove', e => { if (sideHold && e.pointerId === sideHold.pid && Math.hypot(e.clientX - sideHold.x, e.clientY - sideHold.y) > 10) { clearTimeout(sideHold.t); sideHold = null; } });
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, e => { if (sideHold && e.pointerId === sideHold.pid) { clearTimeout(sideHold.t); sideHold = null; } if (sideHeld) setTimeout(() => { sideHeld = false; }, 450); });
+$('#sbFolders').addEventListener('contextmenu', e => { const b = e.target.closest('[data-folder]'); if (!b || !b.dataset.folder) return; e.preventDefault(); sideHeld = false; openFolderMenu(b.dataset.folder, e.clientX, e.clientY); });
+$('#folders').addEventListener('contextmenu', e => { const b = e.target.closest('[data-f^="f:"]'); if (!b) return; e.preventDefault(); openFolderMenu(b.dataset.f.slice(2), e.clientX, e.clientY); });
 ctxEl.addEventListener('click', async e => {
   const b = e.target.closest('[data-ca]'); if (!b || !ctxId) return; const id = ctxId, a = b.dataset.ca, r = libAll.find(n => n.id === id) || {}; closeCtx();
   if (a === 'open') openFromLib(id);
@@ -2746,17 +2799,17 @@ let sideBusy = false, sideAgain = false;
 async function renderSide() {
   if (sideBusy) { sideAgain = true; return; } sideBusy = true;
   try {
-    const all = await loadAll(), libOpen = !$('#notes').hidden, names = folderNames(all);
+    const all = await loadAll(), libOpen = !$('#notes').hidden, names = folderNames(all); ensureFolderColors(names);
     const n = f => all.filter(r => inView(r, f)).length;
     const nav = [['recent', 'Recent', 'i-clock'], ['all', 'All notes', 'i-stack'], ['starred', 'Starred', 'i-star'], ['rec', 'Recordings', 'i-wave']];
     $('#sbNav').innerHTML = nav.map(([v, l, i]) => `<button class="srow" data-view="${v}" aria-current="${libOpen && folderFilter === v}"><svg class="i"><use href="#${i}"/></svg>${l}<span class="n">${n(v)}</span></button>`).join('');
     const unf = all.filter(r => !r.folder), byM = (a, b) => (b.modified || '').localeCompare(a.modified || '');
     const frow = (key, label, col, list) => {
-      const open = openFolders.has(key), cur = libOpen && folderFilter === (key ? 'f:' + key : 'unfiled');
+      const open = openFolders.has(key) && list.length > 0, cur = libOpen && folderFilter === (key ? 'f:' + key : 'unfiled');
       return `<div class="frow" style="--fc:${col}"><button class="chev" data-tog="${esc(key)}" aria-label="${open ? 'Hide' : 'Show'} notes in ${esc(label)}" aria-expanded="${open}"><svg class="i"><use href="#i-${open ? 'down' : 'right'}"/></svg></button><button class="srow" data-folder="${esc(key)}" aria-current="${cur}"><svg class="i"><use href="#i-folder"/></svg>${esc(label)}<span class="n">${list.length}</span></button></div>`
         + (open && list.length ? `<div class="tree">${list.sort(byM).slice(0, 40).map(r => `<button data-open="${esc(r.id)}" aria-current="${r.id === docId}">${esc(r.title || 'Untitled note')}</button>`).join('')}</div>` : '');
     };
-    $('#sbFolders').innerHTML = names.map(f => frow(f, f, fcol(f), all.filter(r => r.folder === f))).join('') + (unf.length ? frow('', 'Unfiled', '#8c899c', unf) : '');
+    $('#sbFolders').innerHTML = names.map(f => frow(f, f, folderCol(f), all.filter(r => r.folder === f))).join('') + (unf.length ? frow('', 'Unfiled', '#8c899c', unf) : '');
     const tags = [...new Set(all.flatMap(r => r.tags || []))].sort().slice(0, 16);
     $('#sbTagsH').hidden = !tags.length;
     $('#sbTags').innerHTML = tags.map(t => `<button data-tagq="${esc(t)}"><i style="--tc:${fcol(t)}"></i>#${esc(t)}</button>`).join('');
@@ -2764,6 +2817,7 @@ async function renderSide() {
 }
 $('#side').addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
+  if (sideHeld) { sideHeld = false; return; }
   if (t.dataset.view) { folderFilter = t.dataset.view; $('#nq').value = ''; openLib(true); }
   else if (t.dataset.folder !== undefined) { folderFilter = t.dataset.folder ? 'f:' + t.dataset.folder : 'unfiled'; $('#nq').value = ''; openLib(true); }
   else if (t.dataset.tog !== undefined) { const k = t.dataset.tog; if (openFolders.has(k)) openFolders.delete(k); else openFolders.add(k); keepOpenFolders(); renderSide(); return; }
@@ -2773,7 +2827,7 @@ $('#side').addEventListener('click', async e => {
   try { localStorage.setItem('nib.folderFilter', folderFilter); } catch (e2) {}
   if (isNarrow()) toggleSide(false);
 });
-$('#sbNewF').addEventListener('click', async () => { const n = await newFolder(); if (n) { openFolders.add(n); keepOpenFolders(); renderSide(); if (!$('#notes').hidden) renderList(); toast('Folder “' + n + '” made. Drag notes onto it.'); } });
+$('#sbNewF').addEventListener('click', async () => { const n = await newFolder(); if (n) { openFolders.add(n); keepOpenFolders(); renderSide(); if (!$('#notes').hidden) renderList(); toast('Folder “' + n + '” made. Hold it to change its color.'); } });
 let sqT = 0;
 $('#sq').addEventListener('input', e => { clearTimeout(sqT); sqT = setTimeout(() => { $('#nq').value = e.target.value; folderFilter = 'all'; if ($('#notes').hidden) openLib(true); else renderList(); }, 180); });
 $('#sq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); if (isNarrow()) toggleSide(false); } });
@@ -2824,7 +2878,7 @@ async function movePage(i, dir) {
 }
 
 /* ---------- app updates, offline and storage (home-screen app only) ---------- */
-const BUILD = '20261208013342';
+const BUILD = '20261208140134';
 if (!IN_CLAUDE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   let told = false; var updTo = '';

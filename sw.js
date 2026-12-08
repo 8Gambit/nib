@@ -1,5 +1,5 @@
 /* Nib service worker: the app opens offline; a new version is picked up on the next launch or reload. */
-const SHELL = 'nib-shell-20261208013342', LIBS = 'nib-libs-v1';
+const SHELL = 'nib-shell-20261208140134', LIBS = 'nib-libs-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== LIBS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

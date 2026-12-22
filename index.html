@@ -495,6 +495,8 @@ li.ghosted{opacity:.35}
       <h3 class="sec">Pattern</h3>
       <div class="patterns" id="paper"></div>
       <div class="row" style="margin-top:12px"><label class="tg">Darken PDF pages on dark paper<input type="checkbox" id="tPdfDark"></label></div>
+      <h3 class="sec">Offline</h3>
+      <p class="src" id="offState">Checking…</p>
       <h3 class="sec">Appearance</h3>
       <div class="seg three" id="theme"><button data-th="system">System</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div>
       <h3 class="sec">Pencil</h3>
@@ -2172,7 +2174,7 @@ function togglePanel(id, btn, force) {
   p.hidden = !open; if (RIGHT[id]) $(RIGHT[id]).setAttribute('aria-pressed', open);
   if (open && id === '#tune') { if (['pen', 'fine', 'hi'].includes(tool)) tuneTool = tool; syncSliders(); drawPreview(); }
   if (open && id === '#info') { syncThisNote(); syncHw(); syncPages(); }
-  if (open && id === '#settings') { syncPaper(); syncSliders(); syncHud(); }
+  if (open && id === '#settings') { syncPaper(); syncSliders(); syncHud(); syncOffline(); }
   if (open && id === '#study') renderStudy();
   if (open && id === '#txp') renderTx();
 }
@@ -2877,10 +2879,20 @@ async function movePage(i, dir) {
   undoStack.length = redoStack.length = 0; syncUndo(); setSel(null); layout(); clearPdfCache(); goPage(j); renderBase(); changed(); renderStrip(); toast(`Moved to page ${j + 1}`);
 }
 
+async function syncOffline() {
+  const el = $('#offState'); if (!el) return;
+  if (IN_CLAUDE || !('serviceWorker' in navigator) || !window.caches) { el.textContent = 'Offline use works in the Home Screen app, not here.'; return; }
+  try {
+    const app = await caches.match(new URL('index.html', location.href).href), libs = await caches.open('nib-libs-v1').then(c => c.keys()).catch(() => []);
+    const ctl = !!navigator.serviceWorker.controller;
+    el.textContent = app && ctl ? `Ready: Nib opens without internet${libs.length >= 3 ? ', including PDF import and export' : '. PDF tools will be saved for offline the next time you are online'}. AI study tools and transcripts still need a connection.` : 'Not saved for offline yet. Open Nib once while online, then close and reopen it.';
+  } catch (e) { el.textContent = 'Could not check offline status.'; }
+}
 /* ---------- app updates, offline and storage (home-screen app only) ---------- */
-const BUILD = '20261208140134';
+const BUILD = '20261221105707';
 if (!IN_CLAUDE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.ready.then(r => { if (r.active) r.active.postMessage({ type: 'precache' }); setTimeout(syncOffline, 4000); }).catch(() => {});
   let told = false; var updTo = '';
   const check = async () => { if (told) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const v = String((await r.json()).build || ''); let tried = ''; try { tried = sessionStorage.getItem('nib.updTried') || ''; } catch (e) {} if (/^\d{14}$/.test(v) && /^\d{14}$/.test(BUILD) && v > BUILD && tried !== v) { told = true; updTo = v; $('#upd').hidden = false; } } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
